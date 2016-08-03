@@ -1,0 +1,24 @@
+= Anatomy of a Service [DRAFT]
+
+== Definition
+A platform service is an add-on capability to the server.  These services are specified at start-up of the server and live for the lifetime of the server.  Services are meant to be accessed and used by entities through the `ServiceProvider` interface.  In order to properly define a service for the platform, several classes need to be provided to both the platform and the consuming entity.
+
+== Service Implementation
+
+=== `ServiceConfigParser`
+
+Responsible to parsing an xml fragment for a service defined in the tc-config.xml and returning the `ServiceProviderConfiguration` to the platform for further processing.  
+
+=== `ServiceProviderConfiguration`
+
+Defines the `ServiceProvider` class that will hold the service implementation.  This configuration is passed to the single `ServiceProvider` after instantiation through he `initialize` method.
+
+=== `ServiceProvider`
+
+This is the main implementation point for the service. `ServiceProvider` should wrap or implement the single instance of the service.  The `ServiceProvider` also is responsible for letting the platform know which interfaces it can provide the entity consumers.  When an entity requests a service interface from the platform, each `ServiceProvider` is queried to see if it can 'provide' for this request given the interface and configuration.  Lastly, if the server needs to be cleared, all state should be removed, persistent and otherwise, the `clear` method will be called on the `ServiceProvider` to let the provider know that the server will be restarting as a fresh instance.
+
+When a provider makes a service available to an entity through the `ServiceProvider`, the intention is to have the interface be a window into the singleton implementation held by the provider.  Keep in mind, the `ServiceProvider` is capable of providing multiple interfaces to the same implementation. 
+
+When implementing `<T> T getService(long consumerID, ServiceConfiguration<T> configuration);` the consumerID is a unique id per entity instance mapped by the platform so that the provider can provide a unique view of the service to each entity if desired.
+
+
