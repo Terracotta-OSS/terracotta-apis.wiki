@@ -1,0 +1,73 @@
+@startuml
+title Concurrency Keys - Simple
+
+participant "(Incoming)"
+participant "MANAGEMENT_KEY(0)"
+participant "Key 1"
+participant "Key 2"
+
+note over "MANAGEMENT_KEY(0)": 0 is exclusive
+note right of "Key 1": >0 are mutually concurrent
+
+group MANAGEMENT_KEY operations are lock-step and exclusive
+-> "(Incoming)": createNew()
+"(Incoming)" --> "MANAGEMENT_KEY(0)" : createNew()
+"MANAGEMENT_KEY(0)" --> "(Incoming)" : (done)
+-> "(Incoming)": connected()
+"(Incoming)" --> "MANAGEMENT_KEY(0)" : connected()
+"MANAGEMENT_KEY(0)" --> "(Incoming)" : (done)
+-> "(Incoming)": connected()
+"(Incoming)" --> "MANAGEMENT_KEY(0)" : connected()
+"MANAGEMENT_KEY(0)" --> "(Incoming)" : (done)
+-> "(Incoming)": connected()
+"(Incoming)" --> "MANAGEMENT_KEY(0)" : connected()
+"MANAGEMENT_KEY(0)" --> "(Incoming)" : (done)
+end
+
+group run sequentially on 1
+-> "(Incoming)": invoke(1)
+"(Incoming)" --> "Key 1" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+-> "(Incoming)": invoke(1)
+-> "(Incoming)": invoke(1)
+"(Incoming)" --> "Key 1" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+"(Incoming)" --> "Key 1" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+end
+
+group run concurrently on 1 and 2
+-> "(Incoming)": invoke(1)
+"(Incoming)" --> "Key 1" : invoke()
+-> "(Incoming)": invoke(2)
+"(Incoming)" --> "Key 2" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+"Key 2" --> "(Incoming)" : (done)
+end
+
+group disconnect forces exclusive MANAGEMENT_KEY execution before continuing
+-> "(Incoming)": invoke(1)
+-> "(Incoming)": disconnected()
+"(Incoming)" --> "Key 1" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+"(Incoming)" --> "MANAGEMENT_KEY(0)" : disconnected()
+note over "(Incoming)": new invokes are blocked
+-> "(Incoming)": invoke(1)
+-> "(Incoming)": invoke(2)
+"MANAGEMENT_KEY(0)" --> "(Incoming)" : (done)
+"(Incoming)" --> "Key 1" : invoke()
+"(Incoming)" --> "Key 2" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+"Key 2" --> "(Incoming)" : (done)
+end
+
+group UNIVERSAL_KEY(-1) can run anywhere
+-> "(Incoming)": invoke(-1)
+"(Incoming)" --> "Key 1" : invoke()
+-> "(Incoming)": invoke(-1)
+"(Incoming)" --> "Key 2" : invoke()
+"Key 1" --> "(Incoming)" : (done)
+"Key 2" --> "(Incoming)" : (done)
+end
+
+@enduml

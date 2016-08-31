@@ -1,0 +1,82 @@
+@startuml
+title Reconnect After Restart
+
+participant Client1
+participant Client2
+participant Server
+participant Entity
+
+== Creation ==
+
+Client1 -> Server: CREATE
+Server --> Entity : createNew()
+
+Client1 -> Server: FETCH
+Server --> Entity : connected(Client1)
+Client2 -> Server: FETCH
+Server --> Entity : connected(Client2)
+
+== Invokes before restart ==
+
+note over Server: All messages are in a persistent order
+
+Client1 -> Server: INVOKE(m1)
+Server -> Client1: RECEIVED(m1)
+Client2 -> Server: INVOKE(n1)
+Server -> Client2: RECEIVED(n1)
+Client1 -> Server: INVOKE(m2)
+Server -> Client1: RECEIVED(m2)
+Client2 -> Server: INVOKE(n2)
+Server -> Client2: RECEIVED(n2)
+
+note over Entity: Invokes may be concurrent
+Server --> Entity: invoke(m1)
+Server --> Entity: invoke(n1)
+Server --> Entity: invoke(m2)
+Server --> Entity: invoke(n2)
+Server -> Client1: COMPLETE(m1)
+Server -> Client2: COMPLETE(n1)
+Server -> Client1: COMPLETE(m2)
+Server -> Client1: RETIRE(m1)
+Server -> Client2: COMPLETE(n2)
+
+== Restart ==
+
+note over Server: Reconnect handshakes contain re-sent messages
+Client1 -> Server: RECONNECT(m2)
+Server --> Entity : connected(Client1)
+Server --> Entity : handleReconnect(Client1)
+Client2 -> Server: RECONNECT(n1,n2)
+Server --> Entity : connected(Client2)
+Server --> Entity : handleReconnect(Client2)
+
+note over Server: Re-sent messages always invoked before new
+Client1 -> Server: INVOKE(m3)
+
+Server --> Entity: invoke(n1)
+Server --> Entity: invoke(m2)
+Server --> Entity: invoke(n2)
+Server -> Client2: COMPLETE(n1)
+Server -> Client1: COMPLETE(m2)
+Server -> Client2: RETIRE(n1)
+Server -> Client1: RETIRE(m2)
+Server -> Client2: COMPLETE(n2)
+Server -> Client2: RETIRE(n2)
+
+Server -> Client1: RECEIVED(m3)
+Server --> Entity: invoke(m3)
+Server -> Client1: COMPLETE(n3)
+Server -> Client1: RETIRE(n3)
+
+== Destruction ==
+
+Client1 -> Server: RELEASE
+Server --> Entity : disconnected(Client1)
+Client2 -> Server: RELEASE
+Server --> Entity : disconnected(Client2)
+
+Client1 -> Server: DESTROY
+Server --> Entity : destroy()
+note over Entity: (instance discarded)
+
+@enduml

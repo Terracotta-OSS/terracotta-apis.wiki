@@ -1,0 +1,66 @@
+@startuml
+title Entity - Passive to Active Transition
+
+participant Client
+participant Server1
+participant Server1_Entity
+participant Server2
+participant Server2_Entity
+note over Server1: Starts as ACTIVE
+note over Server2: Starts as PASSIVE
+
+== Creation ==
+
+Client -> Server1: CREATE
+Server1 -> Server2: CREATE
+Server1 --> Server1_Entity : createNew()
+Server2 --> Server2_Entity : createNew()
+
+Client -> Server1: FETCH
+Server1 --> Server1_Entity : connected()
+note over Server2: FETCH is\nNOT replicated
+
+== Invoke with active-passive ==
+
+Client -> Server1: INVOKE
+Server1 -> Server2: INVOKE
+note over Server1: Both must be received before\nclient RECEIVED ACK
+Server2 -> Server1: RECEIVED(ACK)
+Server1 -> Client: RECEIVED(ACK)
+Server1 --> Server1_Entity: invoke()
+Server2 --> Server2_Entity: invoke()
+note over Server1: Both must complete before\nclient COMPLETE ACK
+Server2 -> Server1: COMPLETE(ACK)
+Server1 -> Client: COMPLETE(ACK)
+
+== Fail-over ==
+
+note over Server1: CRASH
+note over Server2: Becomes ACTIVE
+note over Server2_Entity: (instance discarded)
+Server2 --> Server2_Entity : loadExisting()
+
+== Clients reconnect ==
+
+Client -> Server2: RECONNECT
+Server2 --> Server2_Entity : connected()
+Server2 --> Server2_Entity : handleReconnect()
+note over Server2: Re-sent messages run after\nall clients have reconnected
+
+== Invoke with new active only ==
+
+Client -> Server2: INVOKE
+Server2 -> Client: RECEIVED(ACK)
+Server2 --> Server2_Entity: invoke()
+Server2 -> Client: COMPLETE(ACK)
+
+Client -> Server2: RELEASE
+Server2 --> Server2_Entity : disconnected()
+
+== Destruction ==
+
+Client -> Server2: DESTROY
+Server2 --> Server2_Entity : destroy()
+note over Server2_Entity: (instance discarded)
+
+@enduml
