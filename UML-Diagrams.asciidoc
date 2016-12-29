@@ -7,3 +7,5 @@ image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.c
 image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/PassiveToActive.puml[title="Passive to Active Transition"]
 
 image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/ReconnectAfterRestart.puml[title="Reconnect after Restart"]
+
+image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/AcknowledgementsWithRetire.puml[title="Acknowledgements with Retire"]

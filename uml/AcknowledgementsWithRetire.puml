@@ -1,0 +1,57 @@
+@startuml
+title Invoke - Acknowledgements
+
+participant Client
+participant Server1
+participant Server1_Entity
+participant Server2
+participant Server2_Entity
+note over Server1: Starts as ACTIVE
+note over Server2: Starts as PASSIVE
+
+== Assume entity already exists and is fetched ==
+
+== Case 1:  Active-passive normal message acks ==
+
+Client -> Server1: INVOKE(A)
+Client -> Client: SENT(A)
+Server1 -> Server2: INVOKE(A)
+
+note over Server1: Both must be received before\nclient RECEIVED ACK
+Server2 -> Server1: RECEIVED(A)
+Server1 -> Client: RECEIVED(A)
+Server1 --> Server1_Entity: invoke(A)
+Server2 --> Server2_Entity: invoke(A)
+
+note over Server1: Both must complete before\nclient COMPLETE ACK
+Server2 -> Server1: COMPLETE(A)
+Server1 -> Client: COMPLETE(A)
+
+note over Server1: RETIRE is only between active and client
+Server1 -> Client: RETIRE(A)
+
+== Case 2:  Active-passive with EntityMessenger using deferred retirement ==
+
+Client -> Server1: INVOKE(A)
+Client -> Client: SENT(A)
+Server1 -> Server2: INVOKE(A)
+
+note over Server1: Both must be received before\nclient RECEIVED ACK
+Server2 -> Server1: RECEIVED(A)
+Server1 -> Client: RECEIVED(A)
+Server1 --> Server1_Entity: invoke(A)
+note over Server1_Entity: Entity invokes self with deferred retirement
+Server1_Entity --> Server1: EntityMessenger(B)
+Server2 --> Server2_Entity: invoke(A)
+Server1 -> Server2: INVOKE(B)
+Server2 -> Server1: COMPLETE(A)
+Server1 -> Client: COMPLETE(A)
+Server2 -> Server1: RECEIVED(B)
+Server1 --> Server1_Entity: invoke(B)
+Server2 --> Server2_Entity: invoke(B)
+Server2 -> Server1: COMPLETE(B)
+
+note over Server1: RETIRE of invoke must wait for invoke2 COMPLETE
+Server1 -> Client: RETIRE(A)
+
+@enduml
