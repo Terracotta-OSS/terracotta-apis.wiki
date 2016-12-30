@@ -1,0 +1,74 @@
+@startuml
+title Passive Synchronization-Replication Interaction
+
+participant Client
+
+participant ActiveServer
+participant ActiveEntity
+participant PassiveServer
+participant PassiveEntity
+note over ActiveEntity: Running normally
+note over PassiveEntity: Not yet created
+
+note over Client: X(n) is message X on key n 
+Client -> ActiveServer : A(2)
+ActiveServer -> ActiveEntity : invoke(A, 2)
+Client -> ActiveServer : B(1)
+ActiveServer -> ActiveEntity : invoke(B, 1)
+
+== Passive sync starts ==
+
+ActiveServer -> ActiveEntity : ConcurrencyStrategy.getKeysForSynchronization()
+note over ActiveEntity: return keys (1, 2) 
+
+ActiveServer -> PassiveServer : (start entity sync)
+PassiveServer -> PassiveEntity : createNew()
+PassiveServer -> PassiveEntity : startSyncEntity()
+
+Client -> ActiveServer : C(1)
+ActiveServer -> ActiveEntity : invoke(C, 1)
+note over PassiveServer: C not replicated since 1 not synced
+
+ActiveServer -> PassiveServer : (start key 1)
+PassiveServer -> PassiveEntity : startSyncConcurrencyKey(1)
+ActiveServer -> ActiveEntity : synchronizeKeyToPassive(1)
+Client -> ActiveServer : D(2)
+ActiveServer -> ActiveEntity : invoke(D, 2)
+note over PassiveServer: D not replicated since 2 not synced
+Client -> ActiveServer : E(1)
+
+ActiveEntity -> PassiveServer : syncMessage(1)
+PassiveServer -> PassiveEntity : invoke(1)
+ActiveEntity -> PassiveServer : syncMessage(1)
+PassiveServer -> PassiveEntity : invoke(1)
+ActiveServer -> ActiveEntity : invoke(E, 1)
+PassiveServer -> PassiveEntity : endSyncConcurrencyKey(1)
+note over PassiveServer: E replicated since active ran it after sync
+ActiveServer -> PassiveServer : E(1)
+PassiveServer -> PassiveEntity : invoke(E, 1)
+Client -> ActiveServer : F(2)
+ActiveServer -> ActiveEntity : invoke(F, 2)
+note over PassiveServer: F not replicated since 2 not synced
+
+ActiveServer -> PassiveServer : (start key 2)
+PassiveServer -> PassiveEntity : startSyncConcurrencyKey(2)
+ActiveServer -> ActiveEntity : synchronizeKeyToPassive(2)
+
+ActiveEntity -> PassiveServer : syncMessage(2)
+PassiveServer -> PassiveEntity : invoke(2)
+ActiveEntity -> PassiveServer : syncMessage(2)
+PassiveServer -> PassiveEntity : invoke(2)
+
+Client -> ActiveServer : G(2)
+ActiveServer -> ActiveEntity : invoke(G, 2)
+ActiveServer -> PassiveServer : G(2)
+
+PassiveServer -> PassiveEntity : endSyncConcurrencyKey(2)
+PassiveServer -> PassiveEntity : invoke(G, 2)
+
+ActiveServer -> PassiveServer : (end entity sync)
+PassiveServer -> PassiveEntity : endSyncEntity()
+
+== Passive sync ends ==
+
+@enduml

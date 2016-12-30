@@ -17,3 +17,11 @@ image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.c
 = Acknowledgements with Retire
 
 image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/AcknowledgementsWithRetire.puml[title="Acknowledgements with Retire"]
+
+= Passive Synchronization Overview
+
+image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/PassiveSynchronizationOverview.puml[title="Passive Synchronization Overview"]
+
+= Passive Synchronization-Replication Interaction
+
+image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/PassiveSynchronizationReplicationInteraction.puml[title="Passive Synchronization-Replication Interaction"]

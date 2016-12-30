@@ -1,0 +1,34 @@
+@startuml
+title Passive Synchronization Overview
+
+participant ActiveServer
+participant ActiveEntity
+participant PassiveServer
+participant PassiveEntity
+note over ActiveEntity: Running normally
+note over PassiveEntity: Not yet created
+
+== Passive sync starts ==
+
+ActiveServer -> ActiveEntity : ConcurrencyStrategy.getKeysForSynchronization()
+
+ActiveServer -> PassiveServer : (start entity sync)
+PassiveServer -> PassiveEntity : createNew()
+PassiveServer -> PassiveEntity : startSyncEntity()
+group Sequence loops for each key
+ActiveServer -> PassiveServer : (start one key)
+PassiveServer -> PassiveEntity : startSyncConcurrencyKey()
+ActiveServer -> ActiveEntity : synchronizeKeyToPassive()
+group synchronizeKeyToPassive() sends sync messages
+ActiveEntity -> PassiveServer : (sync messages sent as invokes)
+PassiveServer -> PassiveEntity : invoke()
+end
+PassiveServer -> PassiveEntity : endSyncConcurrencyKey()
+end
+ActiveServer -> PassiveServer : (end entity sync)
+PassiveServer -> PassiveEntity : endSyncEntity()
+
+
+== Passive sync ends ==
+
+@enduml
