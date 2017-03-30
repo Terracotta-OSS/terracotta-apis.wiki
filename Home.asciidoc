@@ -4,8 +4,8 @@ It is the root of the dependency graph between Terracotta-OSS projects, in that 
 
 2 implementations of this API exist:
 
-* Passthrough
-* Terracotta-core
+* https://github.com/Terracotta-OSS/tc-passthrough-testing[Passthrough]
+* https://github.com/Terracotta-OSS/terracotta-core[Terracotta-core]
 
 The API is broken down into 4 fundamental components:
 
@@ -18,4 +18,4 @@ The API is broken down into 4 fundamental components:
 . Standard Cluster Services
 ** A set of service interfaces either exposed by the implementation or will be used by the implementation if provided by external code
 
-The page describing the Philosophy of the Design further describes how the API attempts to address these needs.
+The page describing the https://github.com/Terracotta-OSS/terracotta-apis/wiki/Philosophy-of-the-Design[Philosophy of the Design] further describes how the API attempts to address these needs.
