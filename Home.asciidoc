@@ -1,11 +1,17 @@
+= Introduction
+
 This project contains the APIs required to interact with the Terracotta server.
 
 It is the root of the dependency graph between Terracotta-OSS projects, in that it only has dependencies external to any of these projects.
+
+= Implementations
 
 2 implementations of this API exist:
 
 * https://github.com/Terracotta-OSS/tc-passthrough-testing[Passthrough]
 * https://github.com/Terracotta-OSS/terracotta-core[Terracotta-core]
+
+= Components
 
 The API is broken down into 4 fundamental components:
 
@@ -17,5 +23,7 @@ The API is broken down into 4 fundamental components:
 ** The way that additional pieces of functionality can be plugged-in to an implementation, extending its capabilities, for the use of entities which make up application logic
 . Standard Cluster Services
 ** A set of service interfaces either exposed by the implementation or will be used by the implementation if provided by external code
+
+= Further Reading
 
 The page describing the https://github.com/Terracotta-OSS/terracotta-apis/wiki/Philosophy-of-the-Design[Philosophy of the Design] further describes how the API attempts to address these needs.
