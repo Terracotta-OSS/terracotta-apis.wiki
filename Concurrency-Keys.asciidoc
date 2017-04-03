@@ -1,0 +1,14 @@
+Concurrent `invoke` execution is defined in terms of a list of abstract _concurrency keys_.  Each key is just an integer which provides a scheduling hint to the server.
+
+The rules for these keys are as follows:
+
+* All user-defined concurrency keys must be positive integers.
+* No 2 invokes, with the same concurrency key, can run at the same time.  That is, they are serialized within the scope of a key.
+* A special `MAINTENANCE_KEY` is defined which runs exclusively, relative to other keys.  That is, no other invoke will run against a given entity while something is running on the `MAINTENANCE_KEY`.
+* A special `UNIVERSAL_KEY` is defined which allows an invoke to run in any relative order.  This is the only case where 2 invokes can run at the same time, while still being on the same key.
+* All special calls into an entity, from the platform (`createNew`, `connected`, etc) are run on the `MAINTENANCE_KEY`.
+* Concurrency key scope is purely per entity instance.  That is, invokes on key `n` can still run concurrency if they are running on different entity instances.
+
+image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/ConcurrencyKeysSimple.puml[title="Simple Concurrency Key Usage"]
+
+Additionally, concurrency keys are used to synchronize entity data to a new passive.  The synchronization operation of a given key is run within that key, thereby blocking out other invokes targeting that key.  Similarly, new passive entities will only see replicated invokes for keys which have already been synchronized.
