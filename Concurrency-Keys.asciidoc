@@ -1,3 +1,5 @@
+== Keys for scheduling
+
 Concurrent `invoke` execution is defined in terms of a list of abstract _concurrency keys_.  Each key is just an integer which provides a scheduling hint to the server.
 
 The key for a specific invoke is determined by consulting the `ConcurrencyStrategy.concurrencyKey`, for that specific entity service, passing in the message.  This allows the entity service to define how to map a given invoke into its key space on a per-invoke basis.
@@ -13,4 +15,12 @@ The rules for these keys are as follows:
 
 image:http://www.plantuml.com/plantuml/proxy?src=https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/uml/ConcurrencyKeysSimple.puml[title="Simple Concurrency Key Usage"]
 
+== Interactions with passive synchronization
+
 Additionally, concurrency keys are used to synchronize entity data to a new passive.  The synchronization operation of a given key is run within that key, thereby blocking out other invokes targeting that key.  Similarly, new passive entities will only see replicated invokes for keys which have already been synchronized.
+
+== Per-entity key set
+
+The set of concurrency keys exists per entity instance (since the space of keys must be fixed in order to support passive synchronization).  Specifically, the `ConcurrencyStrategy` instance, created by the `EntityServerService`, is kept for the life of the entity and is derived only from its initial configuration (`byte[]` given when it is created).
+
+Note that there is a special-case of this key space where it can be changed via a call to `reconfigureEntity` but the benefits of this require a passive synchronization and fail-over to be fully realized.
