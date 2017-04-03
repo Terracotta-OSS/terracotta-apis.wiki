@@ -1,5 +1,7 @@
 Concurrent `invoke` execution is defined in terms of a list of abstract _concurrency keys_.  Each key is just an integer which provides a scheduling hint to the server.
 
+The key for a specific invoke is determined by consulting the `ConcurrencyStrategy.concurrencyKey`, for that specific entity service, passing in the message.  This allows the entity service to define how to distribute a given invoke across its key space on a per-invoke basis.
+
 The rules for these keys are as follows:
 
 * All user-defined concurrency keys must be positive integers.
