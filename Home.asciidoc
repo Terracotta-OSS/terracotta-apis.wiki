@@ -24,6 +24,22 @@ The API is broken down into 4 fundamental components:
 . Standard Cluster Services
 ** A set of service interfaces either exposed by the implementation or will be used by the implementation if provided by external code
 
+= High-level Design
+
+== Server
+
+The below diagram shows where various high-level components exist within the server, what they rest upon, and how they are provided (blue is provided by the implementation - core or passthrough, red is provided by the user to implement their application, and purple is where the official API boundaries exist).
+
+image:https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/images/high-level_server.jpg[title="High-level server design"]
+
+This shows that entities exist on top of everything else and configuration exists at the bottom but that services interact in various different ways.  Some are provided by the user, providing their config and also core logic and interfaces.  Others are the standard cluster services provided by the implementation (such as `ClientCommunicator`).  The third class of services is the standard cluster services which are expected by the implementation, and may be optionally provided by the user in order to enable some specific functionality/feature (such as `IPlatformPersistence`).
+
+== Client
+
+Conversely, the client is a far simpler design, where the user code dominates the picture.  Here, only the connection layer is provided by the implementation, and the connection API exists directly between these components.
+
+image:https://raw.githubusercontent.com/wiki/Terracotta-OSS/terracotta-apis/images/high-level_client.jpg[title="High-level client design"]
+
 = Further Reading
 
 The page describing the https://github.com/Terracotta-OSS/terracotta-apis/wiki/Philosophy-of-the-Design[Philosophy of the Design] further describes how the API attempts to address these needs.
